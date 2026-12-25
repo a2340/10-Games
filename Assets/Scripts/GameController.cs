@@ -63,7 +63,7 @@ namespace SpaceDodge
 
         private void Update()
         {
-            if (!started && (Input.GetKeyDown(KeyCode.Space) || Input.touchCount > 0))
+            if (!started && !gameOver && (Input.GetKeyDown(KeyCode.Space) || Input.touchCount > 0))
             {
                 StartRun();
             }

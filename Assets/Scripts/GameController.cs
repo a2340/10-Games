@@ -63,7 +63,7 @@ namespace SpaceDodge
 
         private void Update()
         {
-            if (!started && Input.GetKeyDown(KeyCode.Space))
+            if (!started && (Input.GetKeyDown(KeyCode.Space) || Input.touchCount > 0))
             {
                 StartRun();
             }
@@ -115,7 +115,7 @@ namespace SpaceDodge
 
             if (hintText != null)
             {
-                hintText.text = "Space ile başla · A/D veya Oklar";
+                hintText.text = "Space veya dokunarak başla · A/D veya Oklar";
             }
         }
 

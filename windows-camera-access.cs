@@ -1,6 +1,8 @@
 // Example: Windows camera access using Windows.Media.Capture
 // Note: This sample targets UWP/WinUI where Windows Runtime APIs are available.
-// Required capabilities in Package.appxmanifest: <DeviceCapability Name="webcam" />
+// Required capabilities in Package.appxmanifest:
+//   <DeviceCapability Name="webcam" />
+//   <uap:Capability Name="picturesLibrary" />
 
 using System;
 using System.Threading.Tasks;
@@ -16,20 +18,27 @@ namespace CameraSample
         {
             var capture = new MediaCapture();
 
-            // Initialize camera
-            await capture.InitializeAsync();
+            try
+            {
+                // Initialize camera
+                await capture.InitializeAsync();
 
-            // Create a JPEG file in Pictures library
-            StorageFile file = await KnownFolders.PicturesLibrary
-                .CreateFileAsync($"photo_{DateTime.UtcNow:yyyyMMdd_HHmmss}.jpg");
+                // Create a uniquely named JPEG file in the Pictures library
+                var fileName = $"photo_{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.jpg";
+                StorageFile file = await KnownFolders.PicturesLibrary
+                    .CreateFileAsync(fileName, CreationCollisionOption.GenerateUniqueName);
 
-            // Set JPEG encoding
-            ImageEncodingProperties imageProperties = ImageEncodingProperties.CreateJpeg();
+                // Set JPEG encoding and capture the photo
+                ImageEncodingProperties imageProperties = ImageEncodingProperties.CreateJpeg();
+                await capture.CapturePhotoToStorageFileAsync(imageProperties, file);
 
-            // Capture photo to file
-            await capture.CapturePhotoToStorageFileAsync(imageProperties, file);
-
-            return file;
+                return file;
+            }
+            finally
+            {
+                // Release the camera and its native resources, including on failure
+                capture.Dispose();
+            }
         }
     }
 }
